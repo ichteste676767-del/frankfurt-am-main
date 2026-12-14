@@ -1,0 +1,9 @@
+.godot/
+*.uid
+*.import
+.DS_Store
+.env*
+*.pck
+*.app/
+*.log
+/native/content/

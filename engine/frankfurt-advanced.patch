@@ -1,0 +1,14 @@
+--- a/servers/rendering/renderer_rd/forward_clustered/scene_shader_forward_clustered.cpp
++++ b/servers/rendering/renderer_rd/forward_clustered/scene_shader_forward_clustered.cpp
+@@ -690,6 +690,11 @@
+ 		Vector<uint64_t> dynamic_buffers;
+ 		dynamic_buffers.push_back(ShaderRD::DynamicBuffer::encode(RenderForwardClustered::RENDER_PASS_UNIFORM_SET, 2));
+ 		shader.initialize(shader_versions, p_defines, Vector<RD::PipelineImmutableSampler>(), dynamic_buffers);
++
++		// Frankfurt uses SSS and temporal reconstruction. Enable this group
++		// before material versions exist. Adding it later can queue shader work
++		// behind pipeline workers blocked on the same version mutex.
++		shader.enable_group(SHADER_GROUP_ADVANCED);
+ 
+ 		if (RendererCompositorRD::get_singleton()->is_xr_enabled()) {
+ 			shader.enable_group(SHADER_GROUP_MULTIVIEW);

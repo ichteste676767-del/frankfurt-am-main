@@ -1,0 +1,14 @@
+diff --git a/drivers/metal/metal_objects_shared.cpp b/drivers/metal/metal_objects_shared.cpp
+--- a/drivers/metal/metal_objects_shared.cpp
++++ b/drivers/metal/metal_objects_shared.cpp
+@@ -702,7 +702,9 @@
+ 				),
+ 		_device(p_device),
+ 		_source(NS::RetainPtr(p_source)),
+-		_options(NS::RetainPtr(p_options)) {
++		// The driver reuses these options for other stages. Freeze the current
++		// position invariance setting before scheduling deferred compilation.
++		_options(NS::TransferPtr(p_options->copy())) {
+ }
+ 
+ void MDLazyLibrary::_load() {

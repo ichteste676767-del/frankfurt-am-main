@@ -1,0 +1,99 @@
+; Mainhattan · Frankfurt am Main
+config_version=5
+
+[application]
+config/name="Frankfurt am Main"
+config/description="Mainhattan · Frankfurt am Main"
+run/main_scene="res://spiel.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.008,0.011,0.015,1)
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Mainhattan Astra/Nativ"
+
+[display]
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/size/resizable=true
+window/dpi/allow_hidpi=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=1
+
+[threading]
+; Leave room for Metal's own parallel pipeline compiler during city loading.
+worker_pool/max_threads=4
+
+[rendering]
+renderer/rendering_method="forward_plus"
+rendering_device/driver.macos="metal"
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/default_filters/anisotropic_filtering_level=4
+anti_aliasing/quality/use_taa=true
+anti_aliasing/quality/screen_space_aa=0
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=2
+lights_and_shadows/positional_shadow/atlas_size=2048
+environment/volumetric_fog/volume_size=88
+environment/volumetric_fog/volume_depth=56
+environment/defaults/default_clear_color=Color(0.031,0.042,0.057,1)
+occlusion_culling/use_occlusion_culling=true
+
+[physics]
+3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=60
+3d/default_gravity=9.81
+
+[audio]
+driver/enable_input=false
+
+[shader_globals]
+ffm_rooms={
+"type": "sampler3D",
+"value": ""
+}
+ffm_base={
+"type": "sampler2D",
+"value": ""
+}
+ffm_junction={
+"type": "sampler2D",
+"value": ""
+}
+ffm_signs={
+"type": "sampler2D",
+"value": ""
+}
+ffm_sky={
+"type": "sampler3D",
+"value": ""
+}
+ffm_ground={
+"type": "sampler2D",
+"value": ""
+}
+ffm_area={
+"type": "vec4",
+"value": Vector4(0,0,0,0)
+}
+ffm_bounce_a={
+"type": "sampler3D",
+"value": ""
+}
+ffm_bounce_b={
+"type": "sampler3D",
+"value": ""
+}
+ffm_diffuse={
+"type": "vec4",
+"value": Vector4(0,0,0,0)
+}
+ffm_direct={
+"type": "vec4",
+"value": Vector4(0,0,0,0)
+}
+ffm_west={
+"type": "vec4",
+"value": Vector4(0,0,1,0)
+}

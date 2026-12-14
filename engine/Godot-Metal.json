@@ -1,0 +1,22 @@
+{
+  "version": "4.7.2-stable",
+  "source": "e954996374cbd1cb5d72e0e3781cc537408e6ce73b010b12c6c2f308a820690a",
+  "sha256": "ea69fffa5a4025748a07eff1528ac3aa3363f4f82a3341044982ea3b3947693d",
+  "settings": [
+    "platform=macos",
+    "target=template_release",
+    "arch=arm64",
+    "metal=yes",
+    "vulkan=no",
+    "angle=no",
+    "accesskit=no",
+    "lto=none",
+    "debug_symbols=no",
+    "module_mono_enabled=no"
+  ],
+  "patches": {
+    "kaltstart-metal.patch": "4e8db4c354833e58c3ada2696ff5bd19c103ea06dcc3bd74ddb4fcea968ca3ef",
+    "metal-abruf.patch": "f5095266b66c33c7900fd8e66f4438c3dc538a8b013e9a6b20c343bbb1fb0484",
+    "frankfurt-advanced.patch": "65170a37e299c650f35f1c55e3025340d08f3dd7ac48a7ce8de40b1571bf400c"
+  }
+}

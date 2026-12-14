@@ -1,0 +1,19 @@
+--- a/drivers/metal/rendering_device_driver_metal.cpp
++++ b/drivers/metal/rendering_device_driver_metal.cpp
+@@ -2742,14 +2742,9 @@
+ 		archive_fail_on_miss = true;
+ 	}
+ 
+-#if TARGET_OS_OSX
+-	if (String res = OS::get_singleton()->get_environment("GODOT_MTL_SHADER_LOAD_STRATEGY"); res == U"lazy") {
+-		_shader_load_strategy = ShaderLoadStrategy::LAZY;
+-	}
+-#else
+-	// Always use the lazy strategy on other OSs like iOS, tvOS, or visionOS.
++	// Frankfurt arm64 template. The lazy compiler retains an immutable
++	// snapshot of the options for every individual stage.
+ 	_shader_load_strategy = ShaderLoadStrategy::LAZY;
+-#endif
+ }
+ 
+ RenderingDeviceDriverMetal::~RenderingDeviceDriverMetal() {
