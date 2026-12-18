@@ -8,8 +8,9 @@ permissions:
   contents: read
 
 jobs:
-  export:
+  web-export:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Download project
@@ -23,29 +24,113 @@ jobs:
           version: 4.7.2
           use-dotnet: false
 
-      - name: Show Godot version
-        run: godot --version
+      - name: Create separate web project
+        run: |
+          cp -a native web-project
+          mkdir -p web-project/build
 
-      - name: Check original game script
+      - name: Switch renderer for web test
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("web-project/project.godot")
+          s = p.read_text()
+
+          s = s.replace(
+              'renderer/rendering_method="forward_plus"',
+              'renderer/rendering_method="gl_compatibility"'
+          )
+
+          s = s.replace(
+              'config/features=PackedStringArray("4.7", "Forward Plus")',
+              'config/features=PackedStringArray("4.7", "GL Compatibility")'
+          )
+
+          s = s.replace(
+              'rendering_device/driver.macos="metal"',
+              ''
+          )
+
+          p.write_text(s)
+          PY
+
+      - name: Create Web export preset
+        run: |
+          cat > web-project/export_presets.cfg <<'EOF'
+          [preset.0]
+          name="Web"
+          platform="Web"
+          runnable=true
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="build/index.html"
+
+          [preset.0.options]
+          custom_template/debug=""
+          custom_template/release=""
+          variant/extensions_support=false
+          variant/thread_support=false
+          vram_texture_compression/for_desktop=true
+          vram_texture_compression/for_mobile=false
+          html/export_icon=true
+          html/custom_html_shell=""
+          html/head_include=""
+          html/canvas_resize_policy=2
+          html/focus_canvas_on_start=true
+          html/experimental_virtual_keyboard=false
+          progressive_web_app/enabled=false
+          EOF
+
+      - name: Install web export templates
+        run: |
+          mkdir -p /tmp/godot-templates
+          curl -L \
+            "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz" \
+            -o /tmp/godot-templates.tpz
+
+          unzip -q /tmp/godot-templates.tpz \
+            -d /tmp/godot-templates
+
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+
+          cp -a /tmp/godot-templates/templates/. \
+            "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+
+      - name: Import project
         run: |
           godot --headless \
-            --path native \
-            --check-only \
-            --script res://spiel.gd
-
-      - name: Import project resources
-        if: always()
-        run: |
-          godot --headless \
-            --path native \
             --editor \
-            --quit
+            --path web-project \
+            --rendering-method gl_compatibility \
+            --import \
+            --log-file godot-import.log
 
-      - name: Upload diagnostics
+      - name: Export browser game
+        run: |
+          godot --headless \
+            --path web-project \
+            --rendering-method gl_compatibility \
+            --export-debug "Web" build/index.html \
+            --log-file godot-export.log
+
+      - name: Check export files
+        run: |
+          echo "=== WEB BUILD ==="
+          find web-project/build -maxdepth 2 -type f -print
+          test -f web-project/build/index.html
+
+      - name: Upload web build and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: frankfurt-build-logs
+          name: frankfurt-web-build
           path: |
-            native/.godot/
-          if-no-files-found: ignore
+            web-project/build/
+            godot-import.log
+            godot-export.log
+            web-project/.godot/editor/logs/
+          if-no-files-found: warn
