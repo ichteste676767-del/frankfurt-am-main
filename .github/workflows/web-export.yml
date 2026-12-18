@@ -23,12 +23,25 @@ jobs:
           version: 4.7.2
           use-dotnet: false
 
-      - name: Check project
-        run: |
-          godot --version
-          godot --headless --path native --editor --quit
+      - name: Show Godot version
+        run: godot --version
 
-      - name: Upload project diagnostics
+      - name: Check original game script
+        run: |
+          godot --headless \
+            --path native \
+            --check-only \
+            --script res://spiel.gd
+
+      - name: Import project resources
+        if: always()
+        run: |
+          godot --headless \
+            --path native \
+            --editor \
+            --quit
+
+      - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
